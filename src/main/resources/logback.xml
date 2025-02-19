@@ -1,0 +1,33 @@
+<configuration>
+    <!-- Konfiguracja Appendera dla logów w konsoli -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- File Appender do zapisu logów do pliku -->
+    <appender name="BARCODE_SCANNER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/application.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- Rotacja logów codziennie -->
+            <fileNamePattern>logs/application-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- Przechowuj logi maksymalnie przez 30 dni -->
+            <maxHistory>30</maxHistory>
+            <!-- Maksymalny rozmiar pojedynczego pliku -->
+            <totalSizeCap>100MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Poziomy logowania -->
+    <logger name="com.galka" level="DEBUG" />
+    <logger name="import com.github.kwhat.jnativehook" level="WARN"/>
+
+    <root level="WARN">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="BARCODE_SCANNER" />
+    </root>
+</configuration>
