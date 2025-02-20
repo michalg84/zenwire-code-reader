@@ -25,10 +25,8 @@
             <version>1.18.36</version>
         </dependency>
         <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
-            <version>1.5.12 </version>
-            <scope>runtime</scope>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
         </dependency>
         <dependency>
             <groupId>com.github.kwhat</groupId>
@@ -66,14 +64,14 @@
             <artifactId>gson</artifactId>
             <version>2.12.1</version>
         </dependency>
-<!--        TEST-->
+        <!--        TEST-->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>5.11.3</version>
             <scope>test</scope>
         </dependency>
-<!--        SPRINGBOOT-->
+        <!--        SPRINGBOOT-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
@@ -90,41 +88,24 @@
             <scope>provided</scope>
             <version>${spring.boot.version}</version>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-maven-plugin</artifactId>
-            <version>${spring.boot.version}</version>
-        </dependency>
-
     </dependencies>
+
+
     <build>
         <finalName>zenwire-code-reader</finalName>
         <plugins>
-            <!-- Spring Boot Plugin - generuje JAR ze wszystkimi zależnościami -->
+            <!-- Spring Boot FAT JAR -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
                 <executions>
                     <execution>
                         <goals>
-                            <goal>repackage</goal> <!-- Tworzy JAR zawierający zależności -->
+                            <goal>repackage</goal>
                         </goals>
                     </execution>
                 </executions>
-            </plugin>
-
-            <!-- Plugin do generowania JARa -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.4.2</version>
-                <configuration>
-                    <archive>
-                        <manifest>
-                            <mainClass>com.galka.BarcodeScanner</mainClass>
-                        </manifest>
-                    </archive>
-                </configuration>
             </plugin>
         </plugins>
     </build>
