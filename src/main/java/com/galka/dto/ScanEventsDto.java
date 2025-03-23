@@ -5,7 +5,7 @@ import lombok.Value;
 
 @Value
 public class ScanEventsDto {
-    private String scanned;
-    private String scanDateTime;
-    private long id;
+    String scanned;
+    String scanDateTime;
+    long id;
 }
