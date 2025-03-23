@@ -9,12 +9,14 @@ import com.google.gson.Gson;
 import jakarta.annotation.Nonnull;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationListener;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class ManualScannedListener implements ApplicationListener<ManualScanEvent> {
@@ -33,8 +35,8 @@ public class ManualScannedListener implements ApplicationListener<ManualScanEven
             eventEntity = eventParser.toEntity(event);
             //todo zebranie wszystkich eventów z dziś z zbudowanie responsa w całości
         } catch (WorkerNotFoundException e) {
-            throw new RuntimeException(e);
-            //too add message service on new topic
+            log.warn("Najpierw zeskanuj pracownika");
+            throw e;
         }
         eventRepo.save(eventEntity);
         messagingTemplate.convertAndSend("/topic/updates", GSON.toJson(event));

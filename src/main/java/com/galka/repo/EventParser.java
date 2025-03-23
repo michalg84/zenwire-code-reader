@@ -3,6 +3,7 @@ package com.galka.repo;
 import com.galka.dto.HidScanEvent;
 import com.galka.dto.ManualScanEvent;
 import com.galka.exception.ParseException;
+import com.galka.exception.WorkerNotFoundException;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,7 +41,7 @@ public class EventParser {
     private EventEntity createEntity(final Scanned parsed, final String scannedText, final LocalDateTime scanDataTime) {
         final Worker worker = getWorker(parsed);
         if (worker.name() == null) {
-            return null;
+            throw new WorkerNotFoundException(parsed.toString());
         }
         //todo return list od entities END + Worker i worker has changed
         return new EventEntity.EventEntityBuilder()
@@ -49,12 +50,12 @@ public class EventParser {
                 .scannedText(scannedText)
                 .task(parsed.task())
                 .type(parsed.type().name())
-                .worker(worker.name())
+                .worker(worker.name().toUpperCase())
                 .build();
     }
 
     public Scanned parseEvent(final ManualScanEvent event) {
-        return createEntity(event.getType(), event.getValue(), event.getScanDateTime().toString(), String.valueOf(true));
+        return createEntity(event.getType(), event.getValue(), String.valueOf(true));
     }
 
     private Worker getWorker(final Scanned parsed) {
@@ -93,26 +94,19 @@ public class EventParser {
         final String[] strings = StringUtils.splitPreserveAllTokens(scanText, ":");
         final String type = strings[0];
         final String typeValue = strings[1];
-        final String data = strings[2];
-        return createEntity(type, typeValue, data, scanText);
+        return createEntity(type, typeValue, scanText);
     }
 
-    private static Scanned createEntity(final String type, final String typeValue, final String scanTextValue, final String scanRawText) {
+    private static Scanned createEntity(final String type, final String typeValue, final String scanRawText) {
         if (Type.TASK.getValue().equalsIgnoreCase(type)) {
-            return new Scanned(Type.TASK, typeValue, null);
+            return new Scanned(Type.TASK, typeValue.toUpperCase(), null);
         }
         if (Type.WORKER.getValue().equalsIgnoreCase(type)) {
             return new Scanned(Type.WORKER, null, typeValue);
         }
         throw new ParseException("Failed to parse || " + scanRawText);
     }
-
-    private static boolean isValid(final String typeValue, final Type typeEnum) {
-        return typeEnum.getValue().equalsIgnoreCase(typeValue);
-    }
-
 }
 
 record Worker(String name, boolean changed) {
-
 }

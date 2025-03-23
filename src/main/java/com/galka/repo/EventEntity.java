@@ -36,7 +36,13 @@ public class EventEntity {
     public boolean isWorker() {
         return type.equals(Type.WORKER.name());
     }
+
     public boolean isTask() {
         return type.equals(Type.TASK.name());
     }
+
+    public String getScanLog() {
+        return Type.valueOf(type).getValue() + " : " + worker +  (task == null ? "" : " : " + task);
+    }
+
 }
