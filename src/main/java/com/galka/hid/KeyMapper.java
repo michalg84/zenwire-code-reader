@@ -1,5 +1,6 @@
-package com.galka;
+package com.galka.hid;
 
+import com.galka.service.GsonProvider;
 import com.google.gson.Gson;
 import lombok.extern.slf4j.Slf4j;
 
@@ -169,7 +170,8 @@ public class KeyMapper {
                 return shiftKeyMap.getOrDefault(event.getEvent().getKeyCode(), UNKNOWN);
             }
             if (additionalMapped.toLowerCase().contains("alt")) {
-                throw new UnsupportedOperationException("'Alt' not implemented");
+                log.debug("not implemented: "+ additionalMapped);
+                //                throw new UnsupportedOperationException("'Alt' not implemented");
             }
 
         }//todo double shift returns UNKNOWN

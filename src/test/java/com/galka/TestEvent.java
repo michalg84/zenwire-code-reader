@@ -1,5 +1,6 @@
 package com.galka;
 
+import com.galka.service.GsonProvider;
 import com.github.kwhat.jnativehook.keyboard.NativeKeyEvent;
 import com.google.gson.Gson;
 

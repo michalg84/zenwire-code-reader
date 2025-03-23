@@ -1,4 +1,4 @@
-package com.galka;
+package com.galka.deprecated;
 
 import com.fazecast.jSerialComm.SerialPort;
 

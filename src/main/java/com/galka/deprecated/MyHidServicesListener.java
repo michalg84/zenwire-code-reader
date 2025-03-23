@@ -1,4 +1,4 @@
-package com.galka;
+package com.galka.deprecated;
 
 import org.hid4java.HidServicesListener;
 import org.hid4java.event.HidServicesEvent;

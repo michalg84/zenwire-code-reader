@@ -1,12 +1,10 @@
-package com.galka;
+package com.galka.hid;
 
 import com.github.kwhat.jnativehook.NativeHookException;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.github.kwhat.jnativehook.GlobalScreen;
 import com.github.kwhat.jnativehook.keyboard.NativeKeyEvent;
@@ -18,6 +16,7 @@ import java.util.logging.Logger;
 //@Component
 //@EnableAsync
 //todokept as a template
+@Deprecated
 public class HidListener implements NativeKeyListener, CommandLineRunner {
 
     private final StringBuilder barcodeBuffer = new StringBuilder();

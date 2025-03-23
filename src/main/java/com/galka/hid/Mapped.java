@@ -1,4 +1,4 @@
-package com.galka;
+package com.galka.hid;
 
 import com.github.kwhat.jnativehook.keyboard.NativeKeyEvent;
 import lombok.Getter;
@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import static com.galka.KeyMapper.UNKNOWN;
+import static com.galka.hid.KeyMapper.UNKNOWN;
 
 @Getter
 @Slf4j
@@ -38,6 +38,11 @@ public class Mapped {
 
     public static Mapped copy(final Mapped mapped) {
         return new Mapped(mapped);
+    }
+
+    public String getResultWithoutPrefix(final String prefix) {
+        return result.contains(prefix) && !prefix.isBlank() ?
+                result.substring(result.length() - prefix.length() - 1, result.length()) : result;
     }
 
     public boolean isEnter() {

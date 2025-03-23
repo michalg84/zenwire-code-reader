@@ -1,4 +1,4 @@
-package com.galka;
+package com.galka.deprecated;
 
 import org.hid4java.*;
 
@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 
-
+@Deprecated
 public class HID4JAVA {
     public static void main(String[] args) throws HidException {
         final HID4JAVA hid4JAVA = new HID4JAVA();

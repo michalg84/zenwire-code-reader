@@ -1,5 +1,5 @@
-package com.galka;
+package com.galka.hid;
 
-enum Status {
+public enum Status {
     TEXT_MAPPING_FINISHED, CHAR_MAPPED, IN_PROGRESS
 }

@@ -1,12 +1,12 @@
-package com.galka;
+package com.galka.hid;
 
+import com.galka.service.GsonProvider;
 import com.github.kwhat.jnativehook.keyboard.NativeKeyEvent;
 import com.google.gson.Gson;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 import java.util.List;
-import java.util.Objects;
 
 @Getter
 @EqualsAndHashCode
