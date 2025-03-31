@@ -1,0 +1,1 @@
+java -Djava.library.path=./target/native -jar target/zenwire-code-reader.jar

@@ -1,4 +1,4 @@
-package com.galka.hid;
+package com.galka.deprecated;
 
 import com.github.kwhat.jnativehook.NativeHookException;
 import org.springframework.boot.CommandLineRunner;

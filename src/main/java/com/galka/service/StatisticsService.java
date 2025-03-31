@@ -38,21 +38,21 @@ public class StatisticsService {
             if (event.isWorker()) {
                 //todo same worker skan - add END_TAG
                 final String worker = event.getWorker().toUpperCase();
-//                if (workerUpper.equals(activeWorker)) {
-//                    workerEvents.get(activeWorker).add(Stat.builder().name("END_TAG").startTime(event.getCreateDate().toLocalDateTime().toLocalTime()).build());
-//                }
+                if (worker.equals(activeWorker)) {
+                    workerEvents.get(activeWorker).add(Stat.builder().name("END_TAG").startTime(event.getCreateDate().toLocalDateTime().toLocalTime()).build());
+                }
                 activeWorker = worker;
                 workerEvents.putIfAbsent(activeWorker, new ArrayList<>());
+            }
+            if (activeWorker == null) {
+                return List.of();
             }
             if (event.isTask()) {
                 workerEvents.get(activeWorker).add(Stat.builder().name(event.getTask()).startTime(event.getCreateDate().toLocalDateTime().toLocalTime()).build());
             }
         }
-        //add END_TAG to account time till now
-        for (final Map.Entry<String, List<Stat>> entry : workerEvents.entrySet()) {
-            entry.getValue().add(Stat.builder().name("END_TAG").startTime(LocalTime.now()).build());
-        }
 
+        setEndTimeAtThisMomentForLastTasks(workerEvents);
 
         for (final Map.Entry<String, List<Stat>> entry : workerEvents.entrySet()) {
             final LinkedList<Stat> statLinkedList = new LinkedList<>(entry.getValue());
@@ -61,7 +61,7 @@ public class StatisticsService {
             while (iterator.hasNext()) {
                 final Stat stat = iterator.next();
 
-                if (previous == null /*|| previous.name.equalsIgnoreCase("END_TAG")*/) {
+                if (previous == null || previous.name.equalsIgnoreCase("END_TAG")) {
                     previous = stat;
                 } else {
                     previous.setEndTime(stat.startTime);
@@ -76,31 +76,53 @@ public class StatisticsService {
         for (final Map.Entry<String, List<Stat>> entry : workerEvents.entrySet()) {
             List<TaskDto> taskDtos = new ArrayList<>();
 
-            final Set<Map.Entry<String, List<Stat>>> groupedByTaskName = entry.getValue()
-                    .stream()
-                    .collect(Collectors.groupingBy(s -> s.name))
-                    .entrySet()
-                    .stream()
-                    .filter(task -> !task.getKey().equals("END_TAG"))
-                    .collect(Collectors.toSet());
-            groupedByTaskName.forEach(task -> {
+            final Set<Map.Entry<String, List<Stat>>> groupedByTask = groupByTask(entry);
+            final Set<Map.Entry<String, List<Stat>>> withoutEndTag = withoutEndTag(groupedByTask);
+            withoutEndTag.forEach(task -> {
                 final String taskName = task.getKey();
                 final List<Stat> value = task.getValue();
-                final Long minutes = value.stream().map(Stat::getMinutes).reduce(0L, Long::sum);
-                taskDtos.add(TaskDto.builder().name(taskName).timeMinutes(minutes.intValue()).build());
+                final Long minutes = countMinutes(value);
+                taskDtos.add(TaskDto.builder()
+                        .name(taskName)
+                        .timeMinutes(minutes.intValue())
+                        .build());
             });
-            eventsDtos.add(getEventsStatsDto(entry, taskDtos));
+            eventsDtos.add(buildEventsStatsDto(taskDtos, entry.getKey()));
         }
 
         //todo end dotyczy teraz nowego pracownika, apowinien
         return eventsDtos;
     }
 
-    private static EventsStatsDto getEventsStatsDto(final Map.Entry<String, List<Stat>> entry, final List<TaskDto> taskDtos) {
+    private static Long countMinutes(final List<Stat> value) {
+        return value.stream().map(Stat::getMinutes).reduce(0L, Long::sum);
+    }
+
+    private static Set<Map.Entry<String, List<Stat>>> withoutEndTag(final Set<Map.Entry<String, List<Stat>>> groupedByTask) {
+        return groupedByTask
+                .stream()
+                .filter(task -> !task.getKey().equals("END_TAG"))
+                .collect(Collectors.toSet());
+    }
+
+    private static Set<Map.Entry<String, List<Stat>>> groupByTask(final Map.Entry<String, List<Stat>> entry) {
+        return entry.getValue()
+                .stream()
+                .collect(Collectors.groupingBy(s -> s.name))
+                .entrySet();
+    }
+
+    private static void setEndTimeAtThisMomentForLastTasks(final HashMap<String, List<Stat>> workerEvents) {
+        for (final Map.Entry<String, List<Stat>> entry : workerEvents.entrySet()) {
+            entry.getValue().add(Stat.builder().name("END_TAG").startTime(LocalTime.now()).build());
+        }
+    }
+
+    private static EventsStatsDto buildEventsStatsDto(final List<TaskDto> taskDtos, final String key) {
         final List<TaskDto> tasks = getTasks(taskDtos);
         final int totalTime = tasks.stream().mapToInt(TaskDto::getTimeMinutes).sum();
         return EventsStatsDto.builder()
-                .name(entry.getKey())
+                .name(key)
                 .totalTimeMinutes(totalTime)
                 .tasks(tasks)
                 .build();

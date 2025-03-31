@@ -11,6 +11,7 @@ import com.galka.service.MessagesService;
 import com.galka.service.StatisticsService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,22 +31,45 @@ public class BarcodeController {
 
     @GetMapping("/scanning/toggle")
     public ResponseEntity<?> toggleScanning() {
+        log.info("API invocation '/scanning/toggle'");
         try {
-            return ResponseEntity.ok(hid.toggleScanningActive());
+            final boolean scanningActive = hid.toggleScanningActive();
+            log.info("Scanning is active | {}", scanningActive);
+            return ResponseEntity.ok(scanningActive);
         } catch (Exception e) {
-            log.info("/scanning/toggle || Failed to turn on/off HID scanning");
+            log.error("/scanning/toggle || Failed to turn on/off HID scanning");
             return ResponseEntity.internalServerError().body(e.getMessage());
         }
 
     }
 
+    @GetMapping("/scanning/toggle/status")
+    public ResponseEntity<?> getToggleScanning() {
+        log.info("API invocation '/scanning/toggle'");
+        try {
+            final boolean scanningActive = hid.isScanningActive();
+            log.info("Get 'scanning active' status | {}", scanningActive);
+            return ResponseEntity.ok(scanningActive);
+        } catch (Exception e) {
+            log.error("/scanning/toggle/get || Failed to turn on/off HID scanning");
+            return ResponseEntity.internalServerError().body(e.getMessage());
+        }
+    }
+
     @PostMapping("/scanning/manual")
     public ResponseEntity<?> manual(@RequestBody ManualScanDto scan) {
         log.info("API invocation '/scanning/manual' with param || {}: ", scan);
+        final String type = scan.type();
+        final String value = scan.value();
+        if (StringUtils.isEmpty(type) || StringUtils.isEmpty(value)) {
+            final String errorMessage = String.format("Pola 'Typ' i 'Zadanie / Imię pracownika' nie mogą być puste | '%s' : '%s'", type, value);
+            log.warn(errorMessage);
+            return ResponseEntity.badRequest().body(errorMessage);
+        }
         final ManualScanEvent event = ManualScanEvent.builder()
                 .source(this)
-                .type(scan.type())
-                .value(scan.value())
+                .type(type)
+                .value(value)
                 .localDateTime(LocalDateTime.now())
                 .build();
 
@@ -78,7 +102,7 @@ public class BarcodeController {
 
     @GetMapping("/scanning/logs")
     public ResponseEntity<?> getMessages() {
-        log.debug("API invocation '/scanning/logs'");
+        log.info("API invocation '/scanning/logs'");
         final List<ScanEventsDto> statistics;
         try {
             statistics = messagesService.getMessages();

@@ -7,6 +7,7 @@ import com.github.kwhat.jnativehook.GlobalScreen;
 import com.github.kwhat.jnativehook.keyboard.NativeKeyEvent;
 import com.github.kwhat.jnativehook.keyboard.NativeKeyListener;
 import com.google.gson.Gson;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,20 +17,26 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
+import static org.apache.commons.lang.StringUtils.contains;
+
 @Slf4j
 @Service
 @EnableAsync
 public class HID implements NativeKeyListener, CommandLineRunner {
-    public boolean scanningActive = false;
+    @Getter
+    private boolean scanningActive = true;
     private final EventPublisher eventPublisher;
-    public static final Gson GSON = GsonProvider.getInstance();
-    public final String prefix;
+    private static final Gson GSON = GsonProvider.getInstance();
+    private final String prefix;
+    private final String separator;
 
     private Mapped mapped = Mapped.getInstance();
 
-    public HID(@Autowired final EventPublisher eventPublisher, @Value("${app.prefix:noprefix}") String prefix) {
+    public HID(@Autowired final EventPublisher eventPublisher, @Value("${hid.scan.prefix:noprefix}") String prefix,
+               @Value("${hid.scan.separator:#}") String separator) {
         this.eventPublisher = eventPublisher;
         this.prefix = prefix;
+        this.separator = separator;
     }
 
     @Override
@@ -39,9 +46,8 @@ public class HID implements NativeKeyListener, CommandLineRunner {
 
     public void startListening(String[] args) {
         try {
-//            logger.setLevel(Level.OFF); // Wyłącz logi JNativeHook
-//            GlobalScreen.registerNativeHook();
-//            GlobalScreen.addNativeKeyListener(this);
+            GlobalScreen.registerNativeHook();
+            GlobalScreen.addNativeKeyListener(this);
         } catch (Exception e) {
             log.error("Błąd rejestracji GlobalScreen: {}", e);
 
@@ -61,17 +67,16 @@ public class HID implements NativeKeyListener, CommandLineRunner {
 
     public Mapped mapNativeKeyEvent(final NativeKeyEvent nativeEvent) {
         Mapped result = Mapped.getInstance();
-        log.info("Mapping: {}", mapped);
+        log.debug("Mapping: {}", mapped);
         mapped.map(nativeEvent);
-        if (this.mapped.isEnter()) {
-            log.info("Scanning result is: {}", mapped.getResult());
+    if (this.mapped.isEnter()) {
 
             result = Mapped.copy(mapped);
             this.mapped = Mapped.getInstance();
-            if (result.startsWith(prefix)) {
+            if (contains(result.getResult(),prefix) && contains(result.getResult(), separator)) {
+                log.debug("Scanning result is: {}", mapped.getResult());
                 final HidScanEvent hidScanEvent = new HidScanEvent(this, result.getResult(), LocalDateTime.now());
                 eventPublisher.publishEvent(hidScanEvent);
-//todo register observer and trigeger web
             }
         }
         return result;

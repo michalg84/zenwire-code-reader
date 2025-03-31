@@ -39,7 +39,7 @@ public class ManualScannedListener implements ApplicationListener<ManualScanEven
             throw e;
         }
         eventRepo.save(eventEntity);
-        messagingTemplate.convertAndSend("/topic/updates", GSON.toJson(event));
+        messagingTemplate.convertAndSend("/topic/scans", GSON.toJson(event));
     }
 
     @Override

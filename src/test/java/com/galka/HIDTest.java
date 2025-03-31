@@ -24,7 +24,7 @@ class HIDTest {
 //            "ROZKLADANIE TOWARU\n" +
 //            "WYJAZD DO HURTOWNI\n";
     public static final Gson GSON = new Gson();
-    private HID hid = new HID(new FakeEventPublisher(null), "");
+    private HID hid = new HID(new FakeEventPublisher(null), "", "");
 
 
     public static final List<String> DATA_0123456789 = List.of("[{\"in\":{\"rawCode\":48,\"keyCode\":11,\"keyChar\":\"\uFFFF\",\"keyLocation\":1,\"id\":2401,\"when\":282033953,\"modifiers\":0,\"reserved\":0},\"out\":\"0\"},\n" +

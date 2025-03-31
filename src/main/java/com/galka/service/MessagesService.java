@@ -30,6 +30,7 @@ public class MessagesService {
                 .map(event -> new ScanEventsDto(event.getScanLog(),
                         event.getCreateDate().toLocalDateTime().toLocalTime().format(DateTimeFormatter.ISO_TIME),
                         event.getId()))
-                .toList();
+                .toList()
+                .reversed();
     }
 }
