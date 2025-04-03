@@ -16,6 +16,7 @@
             <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
+
     <appender name="BARCODE_SCANNER" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>logs/scanner.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
@@ -28,16 +29,36 @@
         </encoder>
     </appender>
 
-    <logger name="com.galka" level="INFO">
+    <appender name="BARCODE_SCANNER_TRACE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/scanner-trace.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>logs/scanner-trace-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>10</maxHistory>
+            <totalSizeCap>10MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="com.galka" level="INFO" additivity="false">
         <appender-ref ref="APP"/>
+        <appender-ref ref="CONSOLE"/>
     </logger>
 
-    <logger name="com.galka.hid" level="INFO">
-        <appender-ref ref="BARCODE_SCANNER"/>
+    <logger name="com.galka.hid.TraceLogger" level="OFF" additivity="false">
+        <appender-ref ref="BARCODE_SCANNER_TRACE"/>
+        <appender-ref ref="CONSOLE"/>
     </logger>
 
-    <logger name="import com.github.kwhat.jnativehook" level="WARN">
+    <logger name="com.galka.hid" level="DEBUG" additivity="false">
+        <appender-ref ref="BARCODE_SCANNER_TRACE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <logger name="com.github.kwhat.jnativehook" level="WARN" additivity="false">
         <appender-ref ref="BARCODE_SCANNER"/>
+        <appender-ref ref="CONSOLE"/>
     </logger>
 
     <root level="WARN">

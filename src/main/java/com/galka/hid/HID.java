@@ -29,6 +29,7 @@ public class HID implements NativeKeyListener, CommandLineRunner {
     private static final Gson GSON = GsonProvider.getInstance();
     private final String prefix;
     private final String separator;
+    private final TraceLogger traceLogger = new TraceLogger();
 
     private Mapped mapped = Mapped.getInstance();
 
@@ -66,14 +67,15 @@ public class HID implements NativeKeyListener, CommandLineRunner {
 
 
     public Mapped mapNativeKeyEvent(final NativeKeyEvent nativeEvent) {
+        traceLogger.traceOnDev(new TraceEvent(nativeEvent, "n/a"));
         Mapped result = Mapped.getInstance();
         log.debug("Mapping: {}", mapped);
         mapped.map(nativeEvent);
-    if (this.mapped.isEnter()) {
+        if (this.mapped.isEnter()) {
 
             result = Mapped.copy(mapped);
             this.mapped = Mapped.getInstance();
-            if (contains(result.getResult(),prefix) && contains(result.getResult(), separator)) {
+            if (contains(result.getResult(), prefix) && contains(result.getResult(), separator)) {
                 log.debug("Scanning result is: {}", mapped.getResult());
                 final HidScanEvent hidScanEvent = new HidScanEvent(this, result.getResult(), LocalDateTime.now());
                 eventPublisher.publishEvent(hidScanEvent);
