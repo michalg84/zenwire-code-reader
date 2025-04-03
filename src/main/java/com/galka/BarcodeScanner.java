@@ -9,5 +9,4 @@ public class BarcodeScanner {
         System.setProperty("jnativehook.lib.path", "./native");
         SpringApplication.run(BarcodeScanner.class, args);
     }
-
 }
