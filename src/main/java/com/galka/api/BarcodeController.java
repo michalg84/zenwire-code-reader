@@ -23,11 +23,16 @@ import java.util.List;
 @RequestMapping("/api/")
 @AllArgsConstructor
 public class BarcodeController {
-
     private HID hid;
+
     private final EventPublisher eventPublisher;
     private final StatisticsService statisticsService;
     private final MessagesService messagesService;
+
+    @GetMapping("/backend/health")
+    public ResponseEntity<?> health() {
+        return ResponseEntity.ok("UP");
+    }
 
     @GetMapping("/scanning/toggle")
     public ResponseEntity<?> toggleScanning() {
@@ -112,6 +117,5 @@ public class BarcodeController {
         }
         return ResponseEntity.ok(statistics);
     }
-
 }
 
