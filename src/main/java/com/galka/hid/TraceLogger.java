@@ -10,4 +10,9 @@ public class TraceLogger {
             log.trace(event.toString());
         }
     }
+
+
+    public boolean isTraceEnabled() {
+        return log.isTraceEnabled();
+    }
 }

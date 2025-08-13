@@ -67,7 +67,11 @@ public class HID implements NativeKeyListener, CommandLineRunner {
 
 
     public Mapped mapNativeKeyEvent(final NativeKeyEvent nativeEvent) {
-        traceLogger.traceOnDev(new TraceEvent(nativeEvent, "n/a"));
+//        System.out.println("Key Code: " + nativeEvent.getKeyCode() + " ,Key Pressed: " + NativeKeyEvent.getKeyText(nativeEvent.getKeyCode()));
+
+        if (traceLogger.isTraceEnabled()) {
+            traceLogger.traceOnDev(new TraceEvent(nativeEvent, "n/a"));
+        }
         Mapped result = Mapped.getInstance();
         log.debug("Mapping: {}", mapped);
         mapped.map(nativeEvent);
