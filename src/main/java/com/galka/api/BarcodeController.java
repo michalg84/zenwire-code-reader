@@ -1,13 +1,11 @@
 package com.galka.api;
 
-import com.galka.dto.EventsStatsDto;
-import com.galka.dto.ScanEventsDto;
-import com.galka.dto.ManualScanDto;
-import com.galka.dto.ManualScanEvent;
+import com.galka.dto.*;
 import com.galka.exception.WorkerNotFoundException;
 import com.galka.hid.EventPublisher;
 import com.galka.hid.HID;
 import com.galka.service.MessagesService;
+import com.galka.service.ReportService;
 import com.galka.service.StatisticsService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +13,7 @@ import org.apache.commons.lang.StringUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -27,6 +26,7 @@ public class BarcodeController {
 
     private final EventPublisher eventPublisher;
     private final StatisticsService statisticsService;
+    private final ReportService reportService;
     private final MessagesService messagesService;
 
     @GetMapping("/backend/health")
@@ -96,12 +96,24 @@ public class BarcodeController {
         log.debug("API invocation '/scanning/statistics'");
         final List<EventsStatsDto> statistics;
         try {
-            statistics = statisticsService.getStatistics();
+            statistics = statisticsService.getStatistics(LocalDate.now());
+            return ResponseEntity.ok(statistics);
         } catch (Exception e) {
             log.error("/scanning/statistics || Finished with error {}", e);
             return ResponseEntity.internalServerError().body(e.getMessage());
         }
-        return ResponseEntity.ok(statistics);
+    }
+
+    @PostMapping("/scanning/report")
+    public ResponseEntity<?> getReport(@RequestBody ReportRequestDto request) {
+        log.debug("API invocation '/scanning/report'");
+        try {
+            final String report = reportService.getReport(request.start(), request.end());
+            return ResponseEntity.ok(report);
+        } catch (Exception e) {
+            log.error("/scanning/report || Finished with error {}", e);
+            return ResponseEntity.internalServerError().body(e.getMessage());
+        }
     }
 
 
@@ -111,11 +123,11 @@ public class BarcodeController {
         final List<ScanEventsDto> statistics;
         try {
             statistics = messagesService.getMessages();
+            return ResponseEntity.ok(statistics);
         } catch (Exception e) {
             log.error("/scanning/logs || Finished with error {}", e);
             return ResponseEntity.internalServerError().body(e.getMessage());
         }
-        return ResponseEntity.ok(statistics);
     }
 }
 

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -22,15 +23,17 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class StatisticsService {
-
+    private TimestampProvider timestampProvider;
     private EventRepo eventRepo;
 
-    public List<EventsStatsDto> getStatistics() { //todo by date or separate method to get report/export?
+    public List<EventsStatsDto> getStatistics(final LocalDate date) {
 
-        final LocalDate today = LocalDate.now();
-        final Timestamp start = Timestamp.valueOf(today.atStartOfDay());
-        Timestamp end = Timestamp.valueOf(today.atTime(23, 59, 59));
+        final Timestamp start = Timestamp.valueOf(date.atStartOfDay());
+        Timestamp end = Timestamp.valueOf(date.atTime(23, 59, 59));
         final List<EventEntity> todayEvents = eventRepo.findAllByCreateDateOrderByCreateDateAsc(start, end);
+        if (todayEvents.isEmpty()) {
+            return List.of();
+        }
         final HashMap<String, List<Stat>> workerEvents = new HashMap<>();
 
         String activeWorker = null;
@@ -39,7 +42,10 @@ public class StatisticsService {
                 //todo same worker skan - add END_TAG
                 final String worker = event.getWorker().toUpperCase();
                 if (worker.equals(activeWorker)) {
-                    workerEvents.get(activeWorker).add(Stat.builder().name("END_TAG").startTime(event.getCreateDate().toLocalDateTime().toLocalTime()).build());
+                    workerEvents.get(activeWorker).add(Stat.builder()
+                            .name("END_TAG")
+                            .startTime(event.getCreateDate().toLocalDateTime().toLocalTime())
+                            .build());
                 }
                 activeWorker = worker;
                 workerEvents.putIfAbsent(activeWorker, new ArrayList<>());
@@ -48,10 +54,14 @@ public class StatisticsService {
                 return List.of();
             }
             if (event.isTask()) {
-                workerEvents.get(activeWorker).add(Stat.builder().name(event.getTask()).startTime(event.getCreateDate().toLocalDateTime().toLocalTime()).build());
+                workerEvents.get(activeWorker)
+                        .add(Stat.builder()
+                                .name(event.getTask())
+                                .startTime(event.getCreateDate().toLocalDateTime().toLocalTime())
+                                .build());
             }
         }
-
+//todo przy braku końcowego skanowania w bazie (not implemented) i generowaniu raportu, ostatnij wpis z bazy danych dostaje czas z dzisiaj, a nie z endDate
         setEndTimeAtThisMomentForLastTasks(workerEvents);
 
         for (final Map.Entry<String, List<Stat>> entry : workerEvents.entrySet()) {
@@ -114,7 +124,10 @@ public class StatisticsService {
 
     private static void setEndTimeAtThisMomentForLastTasks(final HashMap<String, List<Stat>> workerEvents) {
         for (final Map.Entry<String, List<Stat>> entry : workerEvents.entrySet()) {
-            entry.getValue().add(Stat.builder().name("END_TAG").startTime(LocalTime.now()).build());
+            entry.getValue().add(Stat.builder()
+                    .name("END_TAG")
+                    .startTime(LocalTime.now())
+                    .build());
         }
     }
 
@@ -132,6 +145,32 @@ public class StatisticsService {
         return taskDtos.stream()
                 .sorted()
                 .collect(Collectors.toList());
+    }
+
+    //    @PostConstruct // dodac regularne dodawanie end taga co minute ale nie dla workera z updatem
+//    to by przerwało liczenie czasu, ale dla endTaga ?????
+    public void destroy() {
+        final List<EventEntity> workers = eventRepo.findAllByCreateDateWhereTypeIsWorker(timestampProvider.startOfToday(), timestampProvider.endOfToday());
+        workers.stream()
+                .filter(EventEntity::isWorker)
+                .map(EventEntity::getWorker)
+                .distinct()
+                .map(workerName -> {
+                    return EventEntity.builder()
+                            .type("WORKER")
+                            .worker(workerName)
+                            .createDate(Timestamp.valueOf(LocalDateTime.now()))
+                            .task(null)
+                            .scannedText("App shutting down - auto END_TAG")
+                            .updateDate(null)
+                            .minutes(null)
+                            .build();
+                })
+                .forEach(entity -> {
+                    log.info("END_TAG for worker {}", entity.getWorker());
+                    eventRepo.save(entity);
+                });
+        log.info("Destroyed, added {} end tags", workers.size());
     }
 }
 
