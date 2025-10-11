@@ -1,4 +1,4 @@
-package com.galka.repo;
+package com.galka.repo.event;
 
 public record Scanned(Type type, String task, String worker) {
     boolean isTask() {

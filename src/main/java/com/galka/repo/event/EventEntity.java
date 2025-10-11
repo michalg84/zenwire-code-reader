@@ -1,4 +1,4 @@
-package com.galka.repo;
+package com.galka.repo.event;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

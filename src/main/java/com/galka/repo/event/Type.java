@@ -1,4 +1,4 @@
-package com.galka.repo;
+package com.galka.repo.event;
 
 public enum Type {
     WORKER("Pracownik"), TASK("Zadanie");

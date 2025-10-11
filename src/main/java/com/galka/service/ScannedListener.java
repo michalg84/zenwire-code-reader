@@ -2,9 +2,9 @@ package com.galka.service;
 
 import com.galka.dto.HidScanEvent;
 import com.galka.exception.WorkerNotFoundException;
-import com.galka.repo.EventEntity;
-import com.galka.repo.EventParser;
-import com.galka.repo.EventRepo;
+import com.galka.repo.event.EventEntity;
+import com.galka.repo.event.EventParser;
+import com.galka.repo.event.EventRepo;
 import com.google.gson.Gson;
 import jakarta.annotation.Nonnull;
 import jakarta.transaction.Transactional;

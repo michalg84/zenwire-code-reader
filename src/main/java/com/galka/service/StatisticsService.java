@@ -2,8 +2,8 @@ package com.galka.service;
 
 import com.galka.dto.EventsStatsDto;
 import com.galka.dto.TaskDto;
-import com.galka.repo.EventEntity;
-import com.galka.repo.EventRepo;
+import com.galka.repo.event.EventEntity;
+import com.galka.repo.event.EventRepo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

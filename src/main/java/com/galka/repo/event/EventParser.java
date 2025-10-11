@@ -1,4 +1,4 @@
-package com.galka.repo;
+package com.galka.repo.event;
 
 import com.galka.dto.HidScanEvent;
 import com.galka.dto.ManualScanEvent;

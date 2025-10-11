@@ -8,3 +8,9 @@ CREATE TABLE IF NOT EXISTS events (
     update_date TIMESTAMP,
     minutes INT
 );
+
+CREATE TABLE IF NOT EXISTS application (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    event VARCHAR(255) not null,
+    date TIMESTAMP not null
+);

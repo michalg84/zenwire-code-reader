@@ -8,6 +8,7 @@ import com.github.kwhat.jnativehook.keyboard.NativeKeyEvent;
 import com.github.kwhat.jnativehook.keyboard.NativeKeyListener;
 import com.google.gson.Gson;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,18 +24,22 @@ import static org.apache.commons.lang.StringUtils.contains;
 @Service
 @EnableAsync
 public class HID implements NativeKeyListener, CommandLineRunner {
-    @Getter
-    private boolean scanningActive = true;
     private final EventPublisher eventPublisher;
     private static final Gson GSON = GsonProvider.getInstance();
     private final String prefix;
     private final String separator;
     private final TraceLogger traceLogger = new TraceLogger();
+    @Getter
+    @Setter
+    private boolean scanningActive;
 
     private Mapped mapped = Mapped.getInstance();
 
-    public HID(@Autowired final EventPublisher eventPublisher, @Value("${hid.scan.prefix:noprefix}") String prefix,
+    public HID(@Value("${hid.scan.enabled:true}") boolean scanningActive,
+               @Autowired final EventPublisher eventPublisher,
+               @Value("${hid.scan.prefix:noprefix}") String prefix,
                @Value("${hid.scan.separator:#}") String separator) {
+        this.scanningActive = scanningActive;
         this.eventPublisher = eventPublisher;
         this.prefix = prefix;
         this.separator = separator;
@@ -67,7 +72,6 @@ public class HID implements NativeKeyListener, CommandLineRunner {
 
 
     public Mapped mapNativeKeyEvent(final NativeKeyEvent nativeEvent) {
-//        System.out.println("Key Code: " + nativeEvent.getKeyCode() + " ,Key Pressed: " + NativeKeyEvent.getKeyText(nativeEvent.getKeyCode()));
 
         if (traceLogger.isTraceEnabled()) {
             traceLogger.traceOnDev(new TraceEvent(nativeEvent, "n/a"));

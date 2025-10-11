@@ -46,7 +46,7 @@
         <appender-ref ref="CONSOLE"/>
     </logger>
 
-    <logger name="com.galka.hid.TraceLogger" level="OFF" additivity="false">
+    <logger name="com.galka.hid.TraceLogger" level="TRACE" additivity="false">
         <appender-ref ref="BARCODE_SCANNER_TRACE"/>
         <appender-ref ref="CONSOLE"/>
     </logger>

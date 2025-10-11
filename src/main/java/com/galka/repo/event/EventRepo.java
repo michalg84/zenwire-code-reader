@@ -1,4 +1,4 @@
-package com.galka.repo;
+package com.galka.repo.event;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
