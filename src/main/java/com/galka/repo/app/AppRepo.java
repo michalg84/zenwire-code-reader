@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface AppRepo extends JpaRepository<ApplicationEntity, Long> {
-    @Query("SELECT a FROM ApplicationEntity a WHERE a.date BETWEEN :start AND :end ORDER BY a.date ASC")
-    List<ApplicationEntity> findAllByCreateDate(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
+    @Query("SELECT a FROM ApplicationEntity a WHERE a.date BETWEEN :start AND :end AND event = 'heartbeat' ORDER BY a.date DESC")
+    List<ApplicationEntity> findAllHeartbeatByCreateDateDesc(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 }

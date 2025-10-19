@@ -9,6 +9,6 @@ import java.util.List;
 @Value
 public class EventsStatsDto {
     String name;
-    int totalTimeMinutes;
+    int totalTimeInMinutes;
     List<TaskDto> tasks;
 }

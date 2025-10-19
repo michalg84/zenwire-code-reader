@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
+import java.time.LocalTime;
 
 @Entity
 @Builder
@@ -45,4 +46,7 @@ public class EventEntity {
         return Type.valueOf(type).getValue() + " : " + worker +  (task == null ? "" : " : " + task);
     }
 
+    public LocalTime getCreateDateLocalTime() {
+        return this.createDate.toLocalDateTime().toLocalTime();
+    }
 }

@@ -6,6 +6,7 @@ import com.galka.hid.EventPublisher;
 import com.galka.hid.HID;
 import com.galka.service.MessagesService;
 import com.galka.service.ReportService;
+import com.galka.service.StatMode;
 import com.galka.service.StatisticsService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -96,7 +97,7 @@ public class BarcodeController {
         log.debug("API invocation '/scanning/statistics'");
         final List<EventsStatsDto> statistics;
         try {
-            statistics = statisticsService.getStatistics(LocalDate.now());
+            statistics = statisticsService.getStatistics(LocalDate.now(), StatMode.CURRENT);
             return ResponseEntity.ok(statistics);
         } catch (Exception e) {
             log.error("/scanning/statistics || Finished with error {}", e);

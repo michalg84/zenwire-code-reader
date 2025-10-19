@@ -1,14 +1,21 @@
 package com.galka.dto;
 
-import lombok.Builder;
-import lombok.Value;
+import lombok.*;
+
+import java.util.List;
 
 @Builder
-@Value
+@Getter
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode
 public class TaskDto implements Comparable<TaskDto> {
-    String name;
-    int timeMinutes;
-    double percentageOfTotalWork;
+    private String name;
+    private int timeInMinutes;
+    private List<String> startEndTimes;
+    @Setter
+    private double percentageOfTotalWork;
 
     @Override
     public int compareTo(final TaskDto o) {

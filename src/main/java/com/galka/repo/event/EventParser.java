@@ -71,12 +71,6 @@ public class EventParser {
         }
 
         final List<EventEntity> workerEvents = eventRepo.findByTypeOrderByCreateDateDesc(Type.WORKER.name());
-//            final List<EventEntity> workerEvents2 = eventRepo.findLastByTypeOrderByDateDesc(Type.WORKER.name());
-        final LocalDate today = LocalDate.now();
-        final Timestamp start = Timestamp.valueOf(today.atStartOfDay());
-        Timestamp end = Timestamp.valueOf(today.atTime(23, 59, 59));
-//        final List<EventEntity> workerEvents2 = eventRepo.findByTypeWhereCreateDateBetweenOrderByCreateDateDesc(Type.WORKER.name(), start, end);
-        //todo fetch last by repo
         final Optional<EventEntity> last = workerEvents.stream()
                 .filter(event -> event.getCreateDate().toLocalDateTime().isAfter(timestampProvider.startOfToday().toLocalDateTime()))
                 .filter(event -> event.getCreateDate().toLocalDateTime().isBefore(timestampProvider.endOfToday().toLocalDateTime()))
@@ -91,7 +85,7 @@ public class EventParser {
         if (last.isPresent()) {
             lastWorker = last.get().getWorker();
         }
-//todo have to unit test
+
         if (parsed.isTask()) {
             worker = lastWorker;
         }

@@ -33,13 +33,11 @@ public class ReportService {
     }
 
     private Map<LocalDate, List<EventsStatsDto>> fetchReportData(final LocalDate startDate, final LocalDate endDate) {
-        final List<LocalDate> dates = startDate.datesUntil(endDate).toList();
+        final List<LocalDate> dates = startDate.datesUntil(endDate.plusDays(1)).toList();
         Map<LocalDate, List<EventsStatsDto>> report = new HashMap<>();
         for (final LocalDate date : dates) {
-            final List<EventsStatsDto> statistics = statisticsService.getStatistics(date);
-            if (!statistics.isEmpty()) {
-                report.put(date, statistics);
-            }
+            final List<EventsStatsDto> statistics = statisticsService.getStatistics(date, StatMode.REPORT);
+            report.put(date, statistics);
         }
         return report;
     }
